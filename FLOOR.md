@@ -1,6 +1,10 @@
-# Floor (bedside layer) · 1.1
+# Floor (bedside layer) · 1.2
 
 The Floor section prepares a float-pool nurse for cardiac/tele, ortho and general med-surg floors, in the order a student would train for the Adult CCRN. It is a self-contained add-on, like Resuscitation.
+
+## 1.2 · Adult labs reader
+
+Open Shift essentials → Labs reader. Routes are `floor/labs` and `floor/labs/<id>`. Section 7A entries live in `docs/floor-lab-data.js`. Search and practice values are session-only. The release also adds six medication cards and 15 escalation cases. The local reporting laboratory supplies the applicable reference intervals and notification limits.
 
 ## 1.1 (2026-12-01): med-surg first
 - `floor-bedside.js`: shift essentials, routes `floor/esc` (rapid / Code SAT / Code Blue / phone vs chat + 10-case drill), `floor/chat` (Hillcrest Secure Chat rules, 4-part message, practice grader), `floor/push` (ISMP adult IV push rules + label push rates), `floor/gear` (ZOLL R/E Series, PageWriter TC70, EarlyVue VS30, MX40, BioButton), `floor/ref` (respiratory swabs/isolation, IDDSI). Buttons use `data-fb`; state is session-only (`FBX`).
@@ -25,4 +29,4 @@ Add an object to `FS_SCEN` in `floor-sim.js`: `pt` (banner + report), `labs`, `v
 AHA 2025 adult bradycardia and tachyarrhythmia algorithms; FDA labels via DailyMed (linked on each card); ISMP high-alert list; OpenStax Anatomy & Physiology 2e ch. 19; AACN Adult CCRN review course syllabus (module weights). Equipment workflows are modeled on Philips IntelliVue telemetry/monitors, the ICU Medical Plum 360 and Epic; screens are drawn in this app's own style with no vendor marks. Unit policy and the provider's order always win.
 
 ## Next (from claude/icu-atlas-floor-plan.md)
-Plum 360 simulator and Philips alarm text once the reference pack (Brief B) returns; labs reader; 12-lead/STEMI; more cases per module (chest pain/STEMI alert, HF flare, symptomatic brady on a beta blocker, post-op hypotension, sepsis, hypoglycemia, compartment syndrome); swap in the illustration set (Brief A).
+Plum 360 simulator and Philips alarm text once the reference pack (Brief B) returns; 12-lead/STEMI; more cases per module (chest pain/STEMI alert, HF flare, symptomatic brady on a beta blocker, post-op hypotension, sepsis, hypoglycemia, compartment syndrome); swap in the illustration set (Brief A).

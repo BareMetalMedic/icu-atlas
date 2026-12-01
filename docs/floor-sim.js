@@ -8,7 +8,7 @@ const FS_SCEN=[
   report:"Pain 3/10 on scheduled acetaminophen and PRN oxycodone. Walked to the door with PT. Hip dressing dry. On enoxaparin 30 mg every 12 h. Voiding. Tele was sinus 70s–80s all day."},
  labs:[["K","3.3","3.5–5.0","L"],["Mg","1.6","1.7–2.2","L"],["Hgb","10.1","13.5–17.5","L"],["Cr","1.0","0.7–1.3",""],["Glucose","132","70–99","H"]],
  vitals:[["2000","82","124/76","16","97% RA","36.9"],["0000","88","118/72","16","96% RA","37.1"]],
- mar:[["Acetaminophen 1,000 mg PO every 6 h","Scheduled","Given 0000"],["Enoxaparin 30 mg SC every 12 h","Scheduled","Due 0900"],["Oxycodone 5 mg PO every 4 h PRN pain","PRN","Last 2200"],["Lisinopril 20 mg PO daily","Scheduled","Given 0900"],["Metoprolol succinate 50 mg PO daily","Not ordered","Held for surgery, not resumed"]],
+ chartMar:[["Acetaminophen 1,000 mg PO every 6 h","Scheduled","Given 0000"],["Enoxaparin 30 mg SC every 12 h","Scheduled","Due 0900"],["Oxycodone 5 mg PO every 4 h PRN pain","PRN","Last 2200"],["Lisinopril 20 mg PO daily","Scheduled","Given 0900"],["Metoprolol succinate 50 mg PO daily","Not ordered","Held for surgery, not resumed"]],
  start:"n0",
  nodes:{
   n0:{mon:{rhythm:"afrvr",seed:41,hr:146,spo2:94,rr:20,temp:37.3,alarm:{level:"yellow",text:"** AFIB   HR 146"}},

@@ -135,14 +135,268 @@ const FM_MEDS=[
   q:"K 3.2. Order: KCl 40 mEq IV. Peripheral IV only. How is it given?",opts:["IV push over 5 min","Diluted, on a pump, ≤ 10 mEq/h peripherally (so at least 4 h total)","40 mEq in 100 mL over 1 hour peripherally"],a:1,why:"Never push potassium. Peripheral rates are commonly capped at 10 mEq/h; check your policy and expect it split into bags.",
   src:[["FDA label: Potassium chloride injection",DM("potassium chloride injection")],["ISMP high-alert medications",ISMP]]},
  {id:"mag",name:"Magnesium sulfate IV",cls:"Electrolyte replacement · ISMP high-alert",tags:["electrolytes","torsades"],
-  how:"Magnesium stabilizes the cell membrane and is needed for the Na/K pump; low Mg drives arrhythmias and stubborn hypokalemia. Stops torsades de pointes.",
-  dose:["Replacement: per protocol, commonly 1–2 g IV over 1–2 h.","Torsades with a pulse: 1–2 g IV diluted, over minutes per provider/ACLS."],
+  how:"Magnesium stabilizes the cell membrane and is needed for the Na/K pump; low Mg drives arrhythmias and stubborn hypokalemia. Magnesium may help suppress recurrent torsades associated with a prolonged QT.",
+  dose:["Replacement: per protocol, commonly 1–2 g IV over 1–2 h.","Sustained polymorphic VT requires immediate unsynchronized shock. For recurrent episodes associated with prolonged QT, prepare magnesium per the resuscitation order."],
   hold:"Call for Mg > 2.5–3 (or per order), loss of deep tendon reflexes, RR < 12, or rising creatinine (kidneys clear it).",
   monitor:["Mg level","Reflexes, RR, BP with large doses","Flushing and warmth during infusion (rate-related)"],
   watch:["Hypotension, flushing if given fast","Toxicity: loss of reflexes, respiratory depression, heart block"],
   antidote:"Calcium gluconate IV.",
   pearls:["Low Mg + low K on a cardiac patient: replace both before the next rate-control dose if the provider agrees."],
-  q:"New torsades de pointes with a pulse on tele. Which electrolyte drug do you expect first?",opts:["Potassium chloride IV push","Magnesium sulfate IV","Calcium chloride"],a:1,why:"Magnesium is first-line for torsades with a pulse. Also look at QT-prolonging meds and K.",
-  src:[["FDA label: Magnesium sulfate injection",DM("magnesium sulfate injection")],["ISMP high-alert medications",ISMP]]},
+  q:"An adult with a pulse develops sustained polymorphic VT. What treatment takes priority?",opts:["Wait for the next magnesium level","Immediate unsynchronized shock","Give magnesium and wait for conversion"],a:1,why:"Sustained polymorphic VT needs immediate defibrillation. Magnesium can be considered for recurrent torsades with prolonged QT.",
+  src:[["AHA 2025 Adult Advanced Life Support, polymorphic VT","https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support"],["FDA label: Magnesium sulfate injection",DM("magnesium sulfate injection")],["ISMP high-alert medications",ISMP]]},
+{
+  "id": "glargine",
+  "name": "Insulin glargine (Lantus U-100)",
+  "cls": "Long-acting basal insulin",
+  "tags": [
+    "diabetes",
+    "basal"
+  ],
+  "how": "Provides background insulin between meals and overnight. Insulin reduces hepatic glucose release and increases glucose uptake.",
+  "dose": [
+    "Lantus U-100: give the individualized SC dose once daily at a consistent time. Verify the exact product and concentration. Do not dilute or mix."
+  ],
+  "hold": "During hypoglycemia, treat immediately and clarify the due dose. In type 1 diabetes, NPO status still requires a basal insulin plan. Contact the prescriber promptly if the order is missing or unclear.",
+  "monitor": [
+    "Check current glucose, recent lows, renal function and intake changes."
+  ],
+  "watch": [
+    "Hypoglycemia",
+    "Hypokalemia"
+  ],
+  "antidote": "Use the ordered hypoglycemia rescue pathway. Choose carbohydrate, IV glucose or glucagon according to swallow safety, access and clinical status.",
+  "pearls": [
+    "Separate the basal order from nutritional and correction insulin."
+  ],
+  "q": "An adult with type 1 diabetes is NPO for surgery. The basal order disappeared during transfer. What do you do?",
+  "opts": [
+    "Wait for the next meal",
+    "Call promptly to establish basal coverage",
+    "Use meal insulin alone"
+  ],
+  "a": 1,
+  "why": "Without basal insulin, type 1 diabetes can progress to ketosis even during fasting.",
+  "src": [
+    [
+      "FDA label: Lantus U-100",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=632d9f68-f184-43d5-b184-a3af23f12ad9"
+    ],
+    [
+      "ADA Standards of Care 2026: Hospital care",
+      "https://doi.org/10.2337/dc26-s016"
+    ]
+  ]
+},
+{
+  "id": "lispro",
+  "name": "Insulin lispro (meal and correction)",
+  "cls": "Rapid-acting insulin",
+  "tags": [
+    "diabetes",
+    "prandial",
+    "correction"
+  ],
+  "how": "Rapid insulin action promotes cellular glucose uptake. A nutritional dose covers food. A correction dose treats glucose above the ordered goal.",
+  "dose": [
+    "For meal coverage, give the ordered SC dose within 15 minutes before eating or immediately after the meal. Use the patient-specific correction scale and schedule."
+  ],
+  "hold": "If the meal is delayed, intake is uncertain or the patient is NPO, clarify nutritional coverage. Check the separate correction order. Treat active hypoglycemia before giving insulin.",
+  "monitor": [
+    "Match the glucose, dose, meal timing and last insulin administration."
+  ],
+  "watch": [
+    "Hypoglycemia",
+    "Hypokalemia"
+  ],
+  "antidote": "Use the ordered hypoglycemia rescue pathway. Choose carbohydrate, IV glucose or glucagon according to swallow safety, access and clinical status.",
+  "pearls": [
+    "After treating hypoglycemia, recheck glucose every 15 minutes until stable above 70 mg/dL."
+  ],
+  "q": "The tray was canceled. Which two parts of the lispro order need separate review?",
+  "opts": [
+    "Basal and IV infusion",
+    "Nutritional and correction doses",
+    "Yesterday’s dose and pen color"
+  ],
+  "a": 1,
+  "why": "The meal dose covers carbohydrate intake. Correction depends on the current glucose and active order.",
+  "src": [
+    [
+      "DailyMed - INSULIN LISPRO injection, solution",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2be14cbb-197a-4da8-82c8-2443594e7f6f"
+    ],
+    [
+      "ADA Standards of Care 2026: Hospital care",
+      "https://doi.org/10.2337/dc26-s016"
+    ]
+  ]
+},
+{
+  "id": "glucagon",
+  "name": "Glucagon emergency kit (injection)",
+  "cls": "Hypoglycemia rescue",
+  "tags": [
+    "diabetes",
+    "rescue"
+  ],
+  "how": "Stimulates hepatic glycogen breakdown to raise glucose. Response depends on available liver glycogen.",
+  "dose": [
+    "For this reconstituted kit, the adult rescue dose is 1 mg IM or SC. If there is no response after 15 minutes, the label allows a second 1 mg dose from a new kit while emergency assistance is underway."
+  ],
+  "hold": "Use the ordered rescue route for severe hypoglycemia. Protect the airway and activate emergency assistance for reduced consciousness. Verify the formulation.",
+  "monitor": [
+    "Recheck glucose at 15 minutes. Continue protocol monitoring and assess consciousness and swallow safety."
+  ],
+  "watch": [
+    "Vomiting and aspiration risk",
+    "Recurrent hypoglycemia"
+  ],
+  "antidote": "No specific reversal. Support the airway and monitor glucose.",
+  "pearls": [
+    "Once awake and able to swallow, give oral carbohydrate per the recovery protocol."
+  ],
+  "q": "The patient is starting to awaken after glucagon. What must you verify before oral carbohydrate?",
+  "opts": [
+    "A normal A1c",
+    "Safe swallowing and adequate alertness",
+    "A full hour since injection"
+  ],
+  "a": 1,
+  "why": "Oral carbohydrate helps prevent recurrence when the patient can swallow safely.",
+  "src": [
+    [
+      "DailyMed - GLUCAGON kit",
+      "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8cc40354-b5ac-45b6-a211-93b44444f2a3"
+    ],
+    [
+      "ADA Standards of Care 2026: Hospital care",
+      "https://doi.org/10.2337/dc26-s016"
+    ]
+  ]
+},
+{
+  "id": "hydromorphone",
+  "name": "Hydromorphone IV",
+  "cls": "Opioid analgesic",
+  "tags": [
+    "pain",
+    "opioid",
+    "IV push"
+  ],
+  "how": "Activates opioid receptors, reducing pain perception and suppressing ventilatory drive.",
+  "dose": [
+    "Adult initial label range: 0.2–1 mg IV every 2–3 hours as needed. Give the prescribed dose over at least 2–3 minutes. Lower starting doses may be required with renal or hepatic impairment."
+  ],
+  "hold": "If breathing is depressed or the patient is difficult to arouse, withhold further opioid, assess airway and ventilation and activate the emergency pathway.",
+  "monitor": [
+    "Assess sedation, RR, respiratory effort, BP and analgesic response before and after dosing. Review other sedatives."
+  ],
+  "watch": [
+    "Respiratory depression",
+    "Hypotension",
+    "Sedation, nausea and constipation"
+  ],
+  "antidote": "Naloxone plus ventilatory support for clinically significant opioid respiratory depression.",
+  "pearls": [
+    "Verify the concentration and total milligrams. Check recent opioid exposure before repeating a dose."
+  ],
+  "q": "After IV hydromorphone the patient is hard to arouse and breathing shallowly. What takes priority?",
+  "opts": [
+    "A repeat pain score",
+    "The next PRN interval",
+    "Assess and support ventilation and call for help"
+  ],
+  "a": 2,
+  "why": "Opioid-related hypoventilation can progress to arrest.",
+  "src": [
+    [
+      "FDA label: Hydromorphone hydrochloride injection",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f9ca2ef5-46d8-475a-a26e-f7c8becd6db7"
+    ],
+    [
+      "DailyMed - NALOXONE HYDROCHLORIDE injection, solution",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7faaedb3-227b-408d-b772-6b326638b00e"
+    ]
+  ]
+},
+{
+  "id": "naloxone",
+  "name": "Naloxone IV (postoperative reversal)",
+  "cls": "Opioid antagonist",
+  "tags": [
+    "opioid",
+    "rescue"
+  ],
+  "how": "Displaces opioids at their receptors and can restore ventilatory drive. The opioid may outlast the antagonist.",
+  "dose": [
+    "For adult postoperative opioid respiratory depression, the label describes 0.1–0.2 mg IV increments every 2–3 minutes, titrated to adequate ventilation. Use the separate emergency overdose pathway when indicated."
+  ],
+  "hold": "Support ventilation and activate emergency help for inadequate breathing. For cardiac arrest initiate the arrest protocol immediately.",
+  "monitor": [
+    "Reassess breathing, consciousness, pulse and recurrence after an initial response."
+  ],
+  "watch": [
+    "Abrupt withdrawal",
+    "Loss of analgesia",
+    "Vomiting"
+  ],
+  "antidote": "None specific. Provide supportive care and reassess ventilation.",
+  "pearls": [
+    "Repeat dosing may be needed if respiratory depression returns."
+  ],
+  "q": "Breathing improves after naloxone. What remains urgent?",
+  "opts": [
+    "Continued monitoring for recurrent respiratory depression",
+    "Immediate discharge from monitoring",
+    "Giving an additional opioid automatically"
+  ],
+  "a": 0,
+  "why": "Reversal can wear off while opioid remains active.",
+  "src": [
+    [
+      "DailyMed - NALOXONE HYDROCHLORIDE injection, solution",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7faaedb3-227b-408d-b772-6b326638b00e"
+    ]
+  ]
+},
+{
+  "id": "ondansetron",
+  "name": "Ondansetron IV (postoperative)",
+  "cls": "5-HT₃ receptor antagonist",
+  "tags": [
+    "antiemetic",
+    "IV push"
+  ],
+  "how": "Blocks serotonin signaling in pathways that trigger nausea and vomiting.",
+  "dose": [
+    "This adult postoperative prevention label uses 4 mg IV over at least 30 seconds, preferably 2–5 minutes. Verify product, indication and prior doses."
+  ],
+  "hold": "Concurrent apomorphine is contraindicated. Avoid in congenital long-QT syndrome. Clarify significant QT risk or uncorrected electrolyte abnormalities before administration.",
+  "monitor": [
+    "Review QT-prolonging drugs, potassium and magnesium. Monitor ECG when risk factors indicate."
+  ],
+  "watch": [
+    "QT prolongation or torsades",
+    "Hypersensitivity"
+  ],
+  "antidote": "None specific. Provide supportive care.",
+  "pearls": [
+    "Chemotherapy regimens have separate dose and administration instructions."
+  ],
+  "q": "Which history needs clarification before IV ondansetron?",
+  "opts": [
+    "A healed incision",
+    "Congenital long-QT syndrome",
+    "Prior uncomplicated ambulation"
+  ],
+  "a": 1,
+  "why": "Ondansetron can prolong QT and the label advises avoiding use in congenital long-QT syndrome.",
+  "src": [
+    [
+      "DailyMed - ONDANSETRON HYDROCHLORIDE solution",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30107d6f-5128-484f-b713-65244a98dc67"
+    ]
+  ]
+}
 ];
 const fmById=id=>FM_MEDS.find(m=>m.id===id);
