@@ -32,7 +32,7 @@ const FL_LABS = [
       "do": [
         "Assess now and obtain an ECG per pathway. Review renal function and potassium sources. If hemolysis is suspected, arrange a fresh draw while escalating."
       ],
-      "call": "Phone immediately for a critical value or suspected acute hyperkalemia. Escalate unstable rhythms through the operator.",
+      "call": "Phone immediately for a critical value or suspected acute hyperkalemia. Escalate unstable rhythms with a rapid response at 7777.",
       "recheck": "After potassium-shifting treatment, a typical first repeat is about 60 minutes. Check again for rebound around 2–3 hours and follow the glucose monitoring order after insulin."
     },
     "pearls": [

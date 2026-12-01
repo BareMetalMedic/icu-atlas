@@ -112,3 +112,5 @@ body.still .fe-alarm{animation:none}
 .fl-popnext{background:#f2fbf7;border:1px solid #bfe3d6;border-radius:12px;padding:14px;margin:12px 0}.fl-popnext p{margin:6px 0 10px}
 .fl-statuscard{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;width:100%;text-align:left;background:#fffaf0;border:1px solid #f0d9a8;border-radius:12px;padding:12px 14px;margin:0 0 12px}
 .fl-statuscard .kicker{width:100%;color:#8a5a00}.fl-statuscard svg{margin-left:auto}
+.hhs-sheet>summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:2px}.hhs-sheet>summary::-webkit-details-marker{display:none}.hhs-sheet>summary small{color:var(--muted);font-size:12px}.hhs-sheet[open]>summary{margin-bottom:8px}.hhs-sheet ul{padding-left:18px}.hhs-sheet li{margin:4px 0;line-height:1.5}.hhs-sheets{display:grid;gap:10px}
+.hhs-crit{background:#fff4e5;border:1px solid #f1c27d;border-radius:10px;padding:8px 12px}

@@ -1,5 +1,9 @@
 /* Floor lab reference. All practice values and searches stay on the current page. */
-const FL_LAB_POLICY = "Use the interval and critical flag on the actual lab report. Hillcrest policy and the active order take priority. Phone all results flagged critical by the reporting lab, including when the patient feels well. For instability, activate the unit emergency pathway without waiting for a repeat draw.";
+const FL_LAB_POLICY = "Hillcrest critical values: the lab calls you. Read the value back, then notify the provider within 30 minutes and document it under provider notification, even if the patient feels fine. Can't reach the provider: chain of command. Unstable: rapid response at 7777 without waiting for a repeat draw.";
+// Hillcrest critical limits (floor-hillcrest.js) win over the published examples stored in FL_LABS.
+function flCrit(lab){const H=typeof hhsCrit==="function"?hhsCrit(lab.id):null;
+ if(H)return{hhs:true,low:H.low??null,high:H.high??null,ge:lab.id==="hs-trop",note:H.note||""};
+ return{hhs:false,...lab.typicalCritical,note:""}}
 const FL_LAB_ALIASES = {
   glucose: "BG blood sugar hypoglycemia hyperglycemia", cr: "SCr kidney creatinine",
   "hs-trop": "troponin cardiac chest pain ACS", bcx: "blood culture Gram stain",
@@ -43,13 +47,14 @@ function flLabDetail(lab) {
   const qualitative = lab.unit === "qualitative";
   const range = lab.range ? lab.range.join("–") + " " + lab.unit :
     qualitative ? "Read the specimen findings and collection context." : "Use the reporting lab’s interval and the interpretation below.";
-  const limits = Object.entries(lab.typicalCritical).filter(([,value]) => value !== null)
-    .map(([direction,value]) => `${direction} ${value} ${lab.unit}`).join(" · ");
+  const C = flCrit(lab);
+  const parts = [C.low !== null ? `below ${C.low}` : "", C.high !== null ? `${C.ge ? "at or above" : "above"} ${C.high}` : ""].filter(Boolean);
+  const limits = (parts.length ? parts.join(" · ") + (qualitative ? "" : " " + lab.unit) : "") + (C.note ? (parts.length ? " · " : "") + C.note : "");
   const practice = lab.range ? `<form data-lab-practice="${lab.id}"><label><b>Try a study value (${esc(lab.unit)})</b> <input name="value" required type="number" min="0" step="any" inputmode="decimal"></label> <button class="btn">Compare</button> <output aria-live="polite"></output></form>` : "";
   return flBack("floor/labs", "Labs reader") + flHead(lab.panel, lab.name,
     qualitative ? "Qualitative result" : "Reported units · " + lab.unit) +
     fbCard("Read the result", `<p><b>${qualitative ? "Interpretation" : "Typical reference"}.</b> ${esc(range)}</p>
-      ${limits ? `<p><b>Typical critical limits · published example.</b> ${esc(limits)}. Use the local lab’s notification limits.</p>` : ""}
+      ${limits ? (C.hhs ? `<p class="hhs-crit"><b>Hillcrest critical value.</b> ${esc(limits)}.</p>` : `<p><b>Typical critical limits · published example.</b> ${esc(limits)}. Not on Hillcrest's critical list; follow the lab's flag.</p>`) : `<p class="fl-note">Not on Hillcrest's adult critical-value list.</p>`}${lab.id === "anti-xa" ? `<p><b>Hillcrest therapeutic range.</b> UFH 0.30–0.70 IU/mL · LMWH 0.60–1.0 IU/mL.</p>` : ""}
       ${fbList(lab.pearls.map(esc))}<p class="fl-note">${esc(FL_LAB_POLICY)}</p>${practice}`) +
     flLabDirection(lab.id === "inr" || lab.id === "aptt" || lab.id === "anti-xa" ? "Below the prescribed treatment target" : "Low or falling", lab.low) +
     flLabDirection(qualitative ? "Positive or abnormal findings" : "High or rising", lab.high) + fbRefs(lab.src);
@@ -84,10 +89,12 @@ document.addEventListener("submit", event => {
   let result = "Within";
   if (value < low) result = "Below";
   if (value > high) result = "Above";
-  const limits = lab.typicalCritical;
+  const limits = flCrit(lab);
   let followUp = "Interpret the trend, symptoms and treatment target.";
-  if ((limits.low !== null && value <= limits.low) || (limits.high !== null && value >= limits.high)) {
-    followUp = "At or beyond a published critical-limit example. Assess now and follow the reporting lab’s notification policy.";
+  const crit = limits.hhs ? ((limits.low !== null && value < limits.low) || (limits.high !== null && (limits.ge ? value >= limits.high : value > limits.high)))
+    : ((limits.low !== null && value <= limits.low) || (limits.high !== null && value >= limits.high));
+  if (crit) {
+    followUp = limits.hhs ? "Hillcrest critical value: read it back, assess now, notify the provider within 30 minutes." : "At or beyond a published critical-limit example. Assess now and follow the reporting lab’s flag.";
   }
   if (lab.id === "glucose" && value < 70) {
     followUp = "Below the inpatient hypoglycemia threshold. Use the low-glucose steps and check again in 15 minutes after treatment.";
