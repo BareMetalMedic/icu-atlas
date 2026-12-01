@@ -1,6 +1,12 @@
-# Floor (bedside layer) · 1.2
+# Floor (bedside layer) · 2.0
 
 The Floor section prepares a float-pool nurse for cardiac/tele, ortho and general med-surg floors, in the order a student would train for the Adult CCRN. It is a self-contained add-on, like Resuscitation.
+
+## 2.0 (2026-12-01): complete med-surg build
+- `path.js`/`path.css`: Today, Course (Med-surg float, 5 units; ICU & CCRN depth), Practice, Progress, Ref; 2/5/10-minute sets; `profile.path` (optional; `drip`, `pump`, `shift` counters).
+- `floor-sim2.js`: 8 more cases pushed into `FS_SCEN` (sepsis-uti, hypogly, postop-bleed, hf-flare, copd, code-sat, stemi, gi-bleed). Engine generalized: `sbar.to/next/ok`, `mar.when/time/next`, `labsTime`; answer order shuffled per run.
+- `floor-tools.js`: `floor/drip` (generated infusion math), `floor/pump` (primary/piggyback/concurrent programming + alarm table + setup diagram), `floor/shift` (first-hour prioritizing).
+- 12-lead electrode diagram on `floor/gear`.
 
 ## 1.2 · Adult labs reader
 

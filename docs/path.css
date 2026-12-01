@@ -35,3 +35,7 @@ button.pt-card:hover{border-color:#9ebdb7}
  .pt-insession #pt-tabs{display:none}.pt-insession{padding-bottom:0}
  #top .ws{display:none}#top .edition{display:none}
 }
+
+.dr-in{display:inline-flex;align-items:center;gap:8px;margin:6px 8px 6px 0}.dr-in input{width:130px;font-size:18px;font-weight:650}.dr-in span{font-weight:600;color:var(--muted)}
+.dr-two{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.sh-pt{display:flex;gap:10px;align-items:flex-start}.sh-pt b{white-space:nowrap}.sh-n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid #c9d6da;display:grid;place-items:center;font:700 12px var(--mono);color:#087568}
