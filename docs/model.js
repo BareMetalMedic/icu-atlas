@@ -13,6 +13,7 @@ function validProfile(p){
  if(p.last&&!id(p.last))return false;
  if(p.resus!==undefined&&typeof validResus==="function"&&!validResus(p.resus))return false;
  if(p.floor!==undefined&&typeof validFloor==="function"&&!validFloor(p.floor))return false;
+ if(p.path!==undefined&&typeof validPath==="function"&&!validPath(p.path))return false;
  let q=p.quiz;if(q){
  if(!["Lesson check","Mixed practice","Starting assessment","Review session","Transfer check","Pathway check","Clinical rounds"].includes(q.name)||!Array.isArray(q.items)||!q.items.length||q.items.length>24||!Number.isInteger(q.index)||q.index<0||q.index>q.items.length)return false;
  if(!q.items.every(i=>i&&id(i.id)&&Number.isInteger(i.q)&&i.q>=0&&i.q<4&&Array.isArray(i.order)&&i.order.length===3&&new Set(i.order).size===3&&i.order.every(x=>[0,1,2].includes(x))&&(i.answer===null||[-1,0,1,2].includes(i.answer))))return false;
