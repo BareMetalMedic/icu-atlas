@@ -6,7 +6,7 @@ const section=(name,sub="",link="",route="")=>`<div class="sectiontop"><div><h2>
 const NAV=[["home","grid","Overview"],["route","layers","Guided path"],["curriculum","book","Curriculum"],["practice","flask","Practice lab"],["review","repeat","Review queue"],["progress","chart","My progress"],["anatomy","pulse","Anatomy & pathophysiology"],["labs","layers","Visual atlas"],["references","clipboard","Reference library"],["settings","settings","Settings & backup"]];
 let path="home",lessonTab="learn",query="",filter="all",pracUnit="all",importPending=null,msgTimer;
 NAV.push(["resus","pulse","Resuscitation"]);
-NAV.push(["floor","activity","Floor: tele, meds, sims"]);
+NAV.push(["floor","activity","Floor: med-surg"]);
 function announce(text){$("#notice").textContent=text;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$("#notice").textContent="",4800)}
 function move(p,focus=true,fromHistory=false){if(path!==p){haltScenes();stopPlate();plateMemory.play=false;if(!fromHistory){storeView();try{history.pushState({from:p.startsWith("concept/")?describeView():null},"","#"+p)}catch{location.hash=p}}if(p.startsWith("lesson/"))lessonTab="learn";query="";filter="all"}path=p;document.body.classList.remove("nav-open");$("#scrim").hidden=true;render();if(focus){window.scrollTo(0,0);$("#main").focus({preventScroll:true})}if(fromHistory)restoreView()}
 function navbtn(n,active){return `<button class="navbtn ${n[0]===active?"active":""}" data-go="${n[0]}" ${n[0]===active?'aria-current="page"':""}>${I(n[1],19)}${n[2]}</button>`}

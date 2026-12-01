@@ -1,0 +1,184 @@
+/* Floor: shift essentials for a med-surg float nurse. When to escalate (rapid / Code SAT / Code Blue / phone / chat),
+   IV push safety (ISMP) with label push rates, messaging the provider in Epic Secure Chat, the unit's equipment, and
+   unit reference sheets. Hillcrest specifics come from the unit's posted sheets that Derek photographed; numbers that
+   vary by hospital are labeled "typical" and the unit's policy always wins. Session-only state (FB). */
+const FBX={call:null,msg:""};
+const DMQ=q=>"https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="+encodeURIComponent(q);
+const FB_SRC={
+ ismp:["ISMP Safe Practice Guidelines for Adult IV Push Medications","https://home.ecri.org/blogs/ismp-resources/safe-practice-guidelines-for-adult-iv-push-medications"],
+ ismpHigh:["ISMP high-alert medications (acute care)","https://www.ismp.org/recommendations/high-alert-medications-acute-list"],
+ rrt:["AHRQ PSNet: rapid response systems (typical calling criteria)","https://psnet.ahrq.gov/primer/rapid-response-systems"],
+ aha:["AHA 2025 adult algorithms (cardiac arrest, bradycardia, tachycardia)","https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/algorithms"],
+ stroke:["CDC: stroke signs and symptoms","https://www.cdc.gov/stroke/signs-symptoms/index.html"],
+ zoll:["ZOLL R Series Operator's Guide (ALS)","https://www.manualslib.com/manual/1292710/Zoll-R-Series.html"],
+ vs30:["Philips EarlyVue VS30 vital signs monitor","https://www.philips.co.uk/healthcare/product/HC863359"],
+ iddsi:["IDDSI framework","https://iddsi.org/framework/"]};
+const fbRefs=keys=>`<p class="fl-src">Sources: ${keys.map(k=>Array.isArray(k)?k:FB_SRC[k]).map(([t,u])=>u?`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`:esc(t)).join(" · ")}. Your unit's policy and the provider's order always win.</p>`;
+const fbCard=(h,body,cls="")=>`<div class="fl-card ${cls}"><h3>${h}</h3>${body}</div>`;
+const fbList=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+
+// ---------------------------------------------------------------- 1. When to call
+// Answer key uses Hillcrest's escalation (operator for rapid/code, Code SAT for suspected stroke) and Hillcrest's
+// Secure Chat rule (nothing urgent by chat). RRT thresholds are the common published ones, not Hillcrest's own sheet.
+const FB_CALLS=[
+ ["Secure Chat","chat"],["Phone the provider now","phone"],["Rapid response","rrt"],["Code SAT","sat"],["Code Blue","blue"]];
+const FB_CASES=[
+ {s:"POD 1 total knee. HR 136 and staying there, BP 86/52, pale and sweaty. He says he feels 'off'.",a:"rrt",why:"Two hard triggers at once (HR over 130, SBP under 90) plus a sick-looking patient. Don't chat this and don't wait on a callback: call the rapid through the operator, stay in the room, get a full set and a glucose."},
+ {s:"You walk in and she's unresponsive. Not breathing, only gasping. No pulse you can find in 10 seconds.",a:"blue",why:"No pulse and no normal breathing is cardiac arrest. Call the code, start compressions, get the cart and the pads on. Gasping is not breathing."},
+ {s:"0915: new left facial droop and slurred speech. Your aide saw him normal at 0840 when breakfast came.",a:"sat",why:"New focal deficit = Code SAT. Last known well is 0840, not when you found it. Check a fingerstick glucose right away (low sugar mimics stroke) and keep him NPO until a swallow screen."},
+ {s:"AM labs: K 3.3 (3.6 yesterday). On IV furosemide, asymptomatic, sinus on tele, no replacement ordered.",a:"chat",why:"Non-urgent, needs an order. One clean Secure Chat: the number, the trend, why it's dropping, what's not ordered, and your ask (replacement, Mg level)."},
+ {s:"SpO2 dropped to 86% on 4 L nasal cannula, RR 30, using accessory muscles. Was 94% on 2 L at noon.",a:"rrt",why:"Sat under 90% despite oxygen and RR near 30 with work of breathing are rapid triggers. Sit him up, increase O2 per protocol, call the rapid. Then the provider."},
+ {s:"Tele calls: new irregular rhythm, HR 118. You see AFib. BP 128/76, she feels fluttery but otherwise fine.",a:"phone",why:"New arrhythmia, stable. It needs the provider now (rate control, anticoagulation question, labs), so it's a phone call or page, not chat. Get a 12-lead. If she becomes unstable, that's a rapid."},
+ {s:"The lab calls a critical: K 6.4. Patient asleep, vitals stable, tele unchanged from earlier.",a:"phone",why:"A critical value gets a direct call to the provider with read-back, not a chat. Pull up the tele and look for peaked T waves or a widening QRS; if you see them or he's symptomatic, escalate to a rapid."},
+ {s:"Your gut says he's going downhill. Grey, a little confused, vitals 'borderline' but nothing hits a number.",a:"rrt",why:"'Staff member worried' is a calling criterion almost everywhere. Nobody gets in trouble for an early rapid; they get in trouble for the late one."},
+ {s:"Case management asks if the patient can go home after lunch. You want to confirm today's plan with the hospitalist.",a:"chat",why:"Exactly what Secure Chat is for: non-urgent coordination and 'can you clarify today's plan?'"},
+ {s:"New confusion after a fall in the bathroom. On apixaban. Hit his head on the sink. Vitals stable, no droop.",a:"rrt",why:"Acute change in mental status is a rapid trigger, and head trauma on an anticoagulant needs an urgent head CT. Glucose, neuro checks, keep him in bed, and make sure the team hears 'fall, head strike, on apixaban'. If he has focal stroke signs, your unit may run it as a Code SAT instead."}];
+function fbEscalate(){const C=FBX.call||(FBX.call={i:0,ans:null,right:0,n:0}),c=FB_CASES[C.i%FB_CASES.length],done=C.ans!=null,lab=k=>FB_CALLS.find(x=>x[1]===k)[0];
+ return flBack("floor","Floor")+flHead("ESCALATION","When to call, and who","What to look for, not how to push the button. At Hillcrest: rapid response and Code Blue go through the operator; Code SAT for any suspected stroke.")+
+ fbCard(`${I("pulse",18)} Rapid response: call when you see`,fbList([
+  "<b>You're worried.</b> That alone is a criterion almost everywhere.",
+  "<b>HR</b> under 40 or over 130 that sticks (some hospitals use 140).",
+  "<b>SBP</b> under 90, or a big drop from baseline.",
+  "<b>RR</b> under 8–10 or over 28–30; new labored breathing or a threatened airway.",
+  "<b>SpO2</b> under 90% despite oxygen, or O2 needs climbing fast.",
+  "<b>Acute change in mental status</b>: new confusion, agitation, hard to wake.",
+  "<b>Chest pain</b> that looks cardiac; <b>urine output</b> under ~50 mL in 4 h; new seizure.",
+  "Not responding to what you already did (fluids, O2, PRNs)."])+`<p class="fl-note">Typical published criteria. Hillcrest's own numbers are in its rapid response policy; check them once and they'll override these.</p>`,"fl-hold")+
+ fbCard(`${I("brain",18)} Code SAT: sudden onset of`,fbList([
+  "<b>B</b>alance loss or <b>E</b>yes (vision loss, double vision)",
+  "<b>F</b>ace droop, <b>A</b>rm or leg weakness or numbness (one side), <b>S</b>peech slurred or wrong words",
+  "<b>T</b>ime: note <b>last known well</b> (last time someone saw them normal), not the time you found it.",
+  "Also: sudden severe headache, sudden confusion, trouble walking.",
+  "While the team comes: fingerstick glucose (hypoglycemia mimics stroke), neuro checks, NPO until a swallow screen, IV access, head of bed per order, know the anticoagulants on the MAR."]))+
+ fbCard(`${I("activity",18)} Code Blue`,fbList([
+  "Unresponsive, no normal breathing (gasping counts as not breathing), no pulse in 10 seconds: call it and start compressions.",
+  "First on scene: compressions. Second: cart and ZOLL pads on, turn to DEFIB. Then bag-mask with O2, suction ready, IV access, a recorder with the time.",
+  "Not sure there's a pulse? Start compressions. AHA algorithms run the rest; the code team leads."]),"fl-no")+
+ fbCard(`${I("clipboard",18)} Phone or chat?`,fbList([
+  "<b>Chat</b> (Hillcrest rule): non-urgent only. Clarifying orders, updates, coordination, discharge planning, quick questions.",
+  "<b>Phone or in person</b>: anything urgent, any critical value, a new arrhythmia, anything you'd want answered in the next few minutes.",
+  "Sent a chat and no answer? Chat isn't guaranteed to be read. Call."]))+
+ section("Drill: what do you call?",`${C.n?`${C.right}/${C.n} right this session · `:""}Case ${C.i%FB_CASES.length+1} of ${FB_CASES.length}`)+
+ `<div class="fl-card fl-q"><p><b>${esc(c.s)}</b></p><div class="fl-opts">${FB_CALLS.map(([t,k])=>`<button class="fl-opt ${done?(k===c.a?"right":k===C.ans?"wrong":""):""}" data-fb="call" data-v="${k}" ${done?"disabled":""}>${esc(t)}</button>`).join("")}</div>
+  ${done?`<div class="fl-why ${C.ans===c.a?"fl-ok":"fl-no"}"><b>${C.ans===c.a?"Right.":"Better: "+esc(lab(c.a))+"."}</b> ${esc(c.why)}</div><div class="fl-row"><button class="btn mint" data-fb="callNext">Next case ${I("arrow",15)}</button></div>`:""}</div>`+
+ fbRefs(["rrt","stroke","aha",["Mayo Clinic RRT criteria (example)","https://pmc.ncbi.nlm.nih.gov/articles/PMC7363482/"]])}
+
+// ---------------------------------------------------------------- 2. IV push
+// Rates are what each FDA label (or manufacturer label) says. Morphine: current US labels say "slowly"; the 4-5 min figure is from a Pfizer label.
+const FB_PUSH=[
+ ["Furosemide","Slowly over 1–2 min. High doses: no faster than 4 mg/min.","Too fast → ototoxicity (tinnitus, hearing loss). Watch BP, output, K and Mg.","furosemide injection"],
+ ["Ondansetron","Over at least 30 seconds, preferably 2–5 min.","QT prolongation; check the QTc on tele patients and the K/Mg.","ondansetron injection"],
+ ["Pantoprazole","Reconstituted 40 mg in 10 mL NS, over at least 2 min (or a 15-min infusion).","Own line or flush before and after; it's incompatible with a lot.","pantoprazole sodium for injection"],
+ ["Famotidine","Diluted to 5–10 mL, over at least 2 min.","Dose-adjust in renal impairment; confusion in the elderly.","famotidine injection"],
+ ["Metoclopramide","10 mg slowly over 1–2 min.","Too fast → a burst of anxiety and restlessness, then drowsiness. Watch for EPS.","metoclopramide injection"],
+ ["Ketorolac","IV over no less than 15 seconds.","Check renal function, bleeding risk, age; usually max 5 days total.","ketorolac tromethamine injection"],
+ ["Hydromorphone","Slowly over at least 2–3 min.","High-alert. Sedation scale and RR before and after; naloxone available. Several times more potent than morphine, mg for mg: check the drug, not just the number.","hydromorphone hydrochloride injection"],
+ ["Morphine","Slowly (Pfizer label: 4–5 min).","Peak CNS effect can take ~30 min IV, so pushing fast or stacking doses overdoses people. Sedation and RR.","morphine sulfate injection"],
+ ["Naloxone","Post-op opioid sedation: 0.1–0.2 mg every 2–3 min to effect. Arrest or overdose: larger doses per protocol.","Titrate to breathing, not to wide awake: a full reversal brings back the pain and can cause withdrawal. It wears off before many opioids do; keep watching.","naloxone hydrochloride injection"],
+ ["Lorazepam","No faster than 2 mg/min; dilute with an equal volume right before giving.","Respiratory depression, worse with opioids. Watch the IV site (irritant).","lorazepam injection"],
+ ["Diphenhydramine","Slowly; drug references cap it at 25 mg/min.","Sedation, delirium in older adults, urinary retention.","diphenhydramine hydrochloride injection"],
+ ["Labetalol","20 mg over 2 min; repeat doses per order.","BP and HR before each dose; hold for brady or heart block. Keep them lying down a while after.","labetalol hydrochloride injection"],
+ ["Metoprolol","5 mg IV; label (early MI) gives 3 boluses about 2 min apart.","HR and BP before every dose; hold and call per parameters.","metoprolol tartrate injection"],
+ ["Diltiazem","0.25 mg/kg actual body weight over 2 min.","Hypotension; avoid in decompensated HF, WPW, or with an IV beta blocker on board.","diltiazem hydrochloride injection"],
+ ["Digoxin","Over 5 min or longer.","Apical pulse a full minute first; check K and renal function. Toxicity: nausea, vision changes, new arrhythmias.","digoxin injection"],
+ ["Adenosine","Rapid push over 1–2 s, then an immediate rapid NS flush; closest port to the heart.","Expect a few seconds of pause or asystole and chest pressure. Patient on the monitor, ZOLL in the room.","adenosine injection"]];
+function fbPush(){return flBack("floor","Floor")+flHead("IV PUSH","Pushing meds safely","The national standard is the ISMP Safe Practice Guidelines for Adult IV Push Medications (2015), plus each drug's FDA label for the rate. CDC, Mayo and the AMA don't publish an IV push standard; ISMP is what hospitals build policy on.")+
+ fbCard(`${I("check",18)} Every push, every time`,fbList([
+  "Ready-to-use syringe from pharmacy or the manufacturer whenever there is one.",
+  "<b>Don't</b> draw a med out of a prefilled cartridge (Carpuject-type) into another syringe to push it.",
+  "Dilute only when the label, published evidence or your policy says to. Diluting a ready-to-use med is a top source of errors.",
+  "Prepare it right before you give it. Label any syringe that leaves your hand, even for a second.",
+  "Check the line: flush with NS, look for blood return if the policy says so, no pain or swelling at the site.",
+  "Push at the rate on the label or MAR, timed with a watch, not by feel. Then flush at the <b>same rate</b> so you don't bolus what's left in the tubing.",
+  "Before: the vital signs the drug needs (HR/BP for cardiac meds, sedation and RR for opioids). After: recheck at peak effect."]),"fl-act")+
+ fbCard(`${I("x",18)} Never IV push`,fbList([
+  "<b>Potassium chloride.</b> Concentrated KCl IV push can stop the heart. It's infused, diluted, on a pump, at the ordered rate.",
+  "<b>Promethazine</b> IV: boxed warning for severe tissue injury and gangrene; the label's preferred route is deep IM. Many hospitals restrict or ban it IV. Follow Hillcrest's policy.",
+  "Anything the label says is IM only, or an infusion-only drug."]),"fl-no")+
+ fbCard(`${I("target",18)} High-alert: independent double check when your policy requires`,fbList([
+  "Insulin (IV), heparin boluses and drips, opioids and PCA, concentrated electrolytes, IV antiarrhythmics.",
+  "The double check is a second nurse doing the math and the pump independently, not reading your screen back to you."]))+
+ section("Common floor pushes","Rate from the label · what to watch")+
+ `<div class="fl-card"><table class="fl-tbl"><thead><tr><th>Drug</th><th>How fast</th><th>Watch</th></tr></thead><tbody>${FB_PUSH.map(([d,r,w,q])=>`<tr><td><b><a href="${DMQ(q)}" target="_blank" rel="noopener noreferrer">${esc(d)}</a></b></td><td>${esc(r)}</td><td>${esc(w)}</td></tr>`).join("")}</tbody></table>
+ <p class="fl-note">Doses vary; these are rates and safety points. If the MAR shows a different rate, ask pharmacy which one is right before you push. Tap a drug for its FDA label.</p></div>`+
+ fbRefs(["ismp","ismpHigh",["Pfizer morphine label (4–5 min)","https://labeling.pfizer.com/ShowLabeling.aspx?id=12859"]])}
+
+// ---------------------------------------------------------------- 3. Messaging the provider
+const FB_EX=[
+ {bad:"Hi Dr. Smith, sorry to bother you, I'm the nurse for Mr. Jones in 412, I just wanted to let you know that his potassium came back and it's a little low today, it's 3.3, let me know what you want to do. Thanks!",
+  good:"Rm 412 Jones: K 3.3 (3.6 yesterday). On furosemide 40 IV BID. Asymptomatic, SR on tele. No replacement ordered, no Mg today. Want K replacement and a Mg level?",
+  why:"Problem and number first, the trend, the cause, what's missing, then a yes/no ask. No apology, no 'let me know'."},
+ {bad:"Pt in 418 BP is high.",
+  good:"Rm 418 Lee: BP 178/94, rechecked 176/92 manual. No headache, chest pain or neuro change. Home amlodipine not ordered here; no PRN. Resume home amlodipine or add a PRN?",
+  why:"Two readings, the symptoms you checked (so they know it's urgency, not emergency), the likely cause, a concrete ask."},
+ {bad:"Can you come see the patient in 409? Family has a lot of questions about everything.",
+  good:"Rm 409 Patel: daughter (HCPOA) asking about the discharge plan and the new apixaban. Can you stop by after rounds, or give me a time I can tell her?",
+  why:"Who, what about, and a specific ask with a time. They can answer it in one line."}];
+function fbGrade(t){const s=t.trim(),w=s?s.split(/\s+/).length:0,first=s.split(/\n|\. /)[0]||"",r=[];
+ const urgent=/(unresponsive|no pulse|chest pain|droop|slurred|stroke|sats? ?(in )?the 8|spo2 ?8\d|o2 ?8\d|seiz|bleeding a lot|hypotens|sbp ?[5-8]\d\b|unstable)/i.test(s);
+ if(!s)return [];
+ if(urgent)r.push(["bad","This sounds urgent. Hillcrest's rule: nothing urgent by Secure Chat. Phone the provider, or call a rapid/Code SAT through the operator."]);
+ r.push(/\b(rm|room|bed)\b|\b\d{3}[a-z]?\b/i.test(first)?["good","Opens with the room/patient."]:["bad","Start with the room and patient so they open the right chart."]);
+ r.push(/\d/.test(s)?["good","Has the numbers."]:["bad","Give the actual value (and the last one, for a trend)."]);
+ r.push(/\b(gave|given|held|holding|checked|rechecked|repeat(ed)?|placed|sent|drew|started|stopped|on tele|asymptomatic|no (pain|sob|symptoms|change))\b/i.test(s)?["good","Says what you checked or did."]:["bad","Add what you already checked or did (symptoms, recheck, what's ordered or not)."]);
+ r.push(/\?|\b(ok to|okay to|can we|could you|want|would you|please (order|add|consider))\b/i.test(s)?["good","Ends in a clear ask."]:["bad","End with a specific question they can answer yes/no or with an order."]);
+ r.push(w>70?["bad",`${w} words. Cut to the facts that change their decision (aim under ~50).`]:w<12?["bad","Too thin to act on without a callback."]:["good",`${w} words. Tight.`]);
+ if(/\b(sorry|just wanted|let me know|thanks so much|bother)\b/i.test(s))r.push(["bad","Drop the apology and 'let me know'. It reads as unsure and makes them ask what you want."]);
+ return r}
+function fbChat(){const g=fbGrade(FBX.msg);
+ return flBack("floor","Floor")+flHead("COMMUNICATION","Messaging the provider","How to sound like the nurse they trust: short, complete, and ending in a clear ask. Built on Hillcrest's posted Epic Secure Chat rules.")+
+ fbCard(`${I("check",18)} The shape`,`<ol style="margin:0;padding-left:20px;line-height:1.7"><li><b>Room + name: the problem and the number</b>, in the first line.</li><li><b>Trend and context</b> that changes the decision (yesterday's value, the drug causing it, symptoms or none).</li><li><b>What you did / what's ordered or missing.</b></li><li><b>The ask</b>, as a question they can answer with yes, no or an order.</li></ol><p class="fl-note">Attach the chart. Look at orders, notes, allergies and recent labs before you send, so you don't ask what's already there. Then set a time to recheck and close the loop. That follow-through is what gets you labeled a good nurse.</p>`,"fl-act")+
+ fbCard(`${I("clipboard",18)} Hillcrest's rules (posted sheet)`,fbList([
+  "<b>Use chat for</b>: non-urgent care (clarifying orders, updates, discharge planning), quick questions and follow-ups, coordinating with case management, therapy, pharmacy, and operational stuff (transport, consults, beds).",
+  "<b>Don't use it for</b>: emergencies or urgent issues (phone or emergency procedures), complex clinical decision-making, non-work chat, discipline or gossip, PHI to anyone not caring for the patient.",
+  "Messages are auditable and discoverable. Right patient, right recipient, minimum necessary.",
+  "Chat doesn't replace charting. If care changes because of a chat, document it.",
+  "Not guaranteed to be read right away. If it becomes urgent, call or go in person."]))+
+ fbCard(`${I("users",18)} Wound care team`,`<p>Message the whole team at <b>HHS IP WOUND</b> in Epic Chat. Their note: they prefer it because everyone sees it. A second wound consult order doesn't notify them (Epic only alerts on the first), so always follow a consult with a message or call.</p>`)+
+ section("Bad → better","Same facts, half the words, and a question they can answer")+
+ FB_EX.map(e=>`<div class="fl-card"><p class="fl-fb bad"><b>Before:</b> ${esc(e.bad)}</p><p class="fl-fb good"><b>Better:</b> ${esc(e.good)}</p><p class="fl-note">${esc(e.why)}</p></div>`).join("")+
+ section("Practice","Write one from a real situation (no real names). It checks the shape, not the medicine.")+
+ `<div class="fl-card fl-q"><textarea id="fb-msg" rows="4" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px" placeholder="Rm 412 …">${esc(FBX.msg)}</textarea>
+  <div class="fl-row"><button class="btn mint" data-fb="grade">Check it</button><button class="soft" data-fb="clear">Clear</button></div>
+  ${g.length?`<div id="fb-grade">${g.map(([k,t])=>`<p class="fl-fb ${k}">${k==="good"?"✓":"✗"} ${esc(t)}</p>`).join("")}</div>`:""}</div>`+
+ fbRefs([["Hillcrest Hospital South Epic Secure Chat sheet (posted on the unit)",""],["Texas Children's: Secure Chat best practices","https://texaschildrensnews.org/epic-secure-chat-enhances-care/"]])}
+
+// ---------------------------------------------------------------- 4. Your unit's equipment
+function fbGear(){return flBack("floor","Floor")+flHead("EQUIPMENT","What's on your floor","The machines you'll touch at Hillcrest South, with the steps that matter. Ask the charge nurse for a 2-minute walkthrough of the cart once; it sticks.")+
+ fbCard(`${I("pulse",18)} ZOLL R Series (crash cart defibrillator)`,`<dl class="fl-crit">
+  <dt>Dial</dt><dd>Gray <b>MONITOR</b>, red <b>DEFIB</b>, green <b>PACER</b>. Pads on first, then the dial.</dd>
+  <dt>Defib</dt><dd><b>1</b> Energy select → <b>2</b> Charge → clear everyone → <b>3</b> Shock. Energy: whatever your protocol says (AHA: the manufacturer's recommended biphasic dose; if unknown, the maximum).</dd>
+  <dt>AED mode</dt><dd>In DEFIB, the yellow <b>ANALYZE</b> button runs the rhythm analysis and tells you if a shock is advised.</dd>
+  <dt>Cardioversion</dt><dd>DEFIB → press the <b>Sync On/Off</b> softkey → confirm the screen says <b>SYNC</b> and a marker sits on every R wave → select energy → Charge → press and <b>hold</b> Shock until it fires. No SYNC on the screen = don't cardiovert. ANALYZE is locked out while in Sync.</dd>
+  <dt>Pacing</dt><dd>PACER → set <b>RATE</b> (ppm) → turn <b>OUTPUT</b> (mA) up until every spike is followed by a wide QRS <i>and</i> you feel a pulse (femoral is easiest). Hold the <b>4:1</b> button to see the underlying rhythm (it paces at a quarter of the rate while held). The patient needs pain control and sedation.</dd>
+  <dt>Other keys</dt><dd><b>Alarm Suspend</b> silences for a short period (90 s on the configuration in ZOLL's quick guide). <b>Recorder</b> prints a strip.</dd>
+  <dt>Lights</dt><dd>The green battery and plug icons and the checkmark window tell you it passed its self-test and is charged. Not green? Tell the charge nurse.</dd></dl>`,"fl-hold")+
+ fbCard(`${I("pulse",18)} ZOLL E Series`,`<p>Older ZOLL platform with the same idea: a mode dial and the numbered 1-2-3 path to a shock, with sync and pacing on the same principles. The layout differs a little from the R Series, so look at the actual cart on your unit once with the charge nurse rather than trusting this.</p>`)+
+ fbCard(`${I("activity",18)} Philips PageWriter TC70 (12-lead)`,`<dl class="fl-crit">
+  <dt>Patient ID</dt><dd>Use the <b>medical record number</b>, not the 1000# (your unit's sticker).</dd>
+  <dt>Leads</dt><dd>Limb leads on the limbs. V1 4th intercostal space right of the sternum, V2 4th left of the sternum, V4 5th space midclavicular, V3 halfway between V2 and V4, V5 same level as V4 at the anterior axillary line, V6 same level at the midaxillary line.</dd>
+  <dt>Get it</dt><dd>Patient flat and still, arms relaxed → <b>ECG</b> button → check the tracing is clean before you leave.</dd>
+  <dt>Transmit</dt><dd>Every EKG gets <b>transmitted</b> when you're done (red sign on the machine). Untransmitted means nobody reads it.</dd>
+  <dt>Critical</dt><dd>If the printout says <b>complete heart block, heart rate &gt;120, acute MI or acute ischemia</b>, contact the <b>charge nurse and house supervisor</b>, especially if the patient has chest pain. Then the provider.</dd></dl>`)+
+ fbCard(`${I("device",18)} Philips EarlyVue VS30 (vital signs)`,`<p>Spot-check vitals machine (NIBP, SpO2, temp, RR you enter or measure) that sends to Epic and calculates an <b>Early Warning Score</b> automatically. A rising score is the machine telling you what the rapid response criteria tell you: go look, recheck, and escalate per the score's policy. Confirm the patient on the screen before you send, or the vitals land in someone else's chart.</p>`)+
+ fbCard(`${I("wave",18)} Philips IntelliVue MX40 (wearable tele)`,`<p>The patient-worn telemetry monitor that sends ECG (and SpO2 if connected) to the central station. Leads-off and battery messages are equipment problems (INOPs), not rhythms: fix them fast, because while they're up nobody is watching that patient. Practice reading the rhythms in the <button class="textbtn" data-go="floor/tele">telemetry trainer</button>.</p>`)+
+ fbCard(`${I("drop",18)} BioButton (wearable)`,`<p>Trends <b>resting respiratory rate, resting heart rate and skin temperature</b> continuously. It is not tele: no rhythm, no BP, no SpO2. A notification means go assess, not that the button diagnosed something.</p>`)+
+ fbRefs(["zoll",["ZOLL R Series quick reference (pacing, sync)","https://legacy.zoll.com/-/media/public-site/products/r-series-defibrillators/9650-1001-01-sf_g.ashx"],"vs30",["Medtronic: BioButton","https://www.medtronic.com/en-us/healthcare-professionals/products/patient-monitoring/remote-patient-monitoring/intelligent-patient-monitors/biobutton-multi-parameter-wearable.html"],"aha"])}
+
+// ---------------------------------------------------------------- 5. Unit reference sheets
+const FB_SWABS=[["Flu/COVID rapid combo","Both nasal walls","Foam-tipped applicator","Droplet + enhanced droplet"],["Flu A/B","Both nasal walls","Foam-tipped applicator","Droplet"],["COVID PCR","Upper respiratory (nasopharyngeal)","Flocked flexible mini-tip NP swab","Enhanced droplet"],["Respiratory virus panel","Upper respiratory (nasopharyngeal)","Flocked flexible mini-tip NP swab","Contact + droplet"],["RSV","Upper respiratory (nasopharyngeal)","Flocked flexible mini-tip NP swab","Contact + droplet"],["Strep throat","Back of throat on the tonsils, avoid the tongue","Culture swab","Droplet"]];
+const FB_IDDSI=[["0","Thin","Drink"],["1","Slightly thick","Drink"],["2","Mildly thick","Drink"],["3","Moderately thick / Liquidised","Drink or food"],["4","Extremely thick / Pureed","Drink or food"],["5","Minced & moist","Food"],["6","Soft & bite-sized","Food"],["7","Regular (or Easy to chew)","Food"]];
+function fbRef(){return flBack("floor","Floor")+flHead("UNIT REFERENCE","Posted on the unit","The sheets on Hillcrest's walls, in your pocket.")+
+ fbCard(`${I("flask",18)} Respiratory swabs: which swab, which isolation`,`<table class="fl-tbl"><thead><tr><th>Test</th><th>Collect from</th><th>Swab</th><th>Isolation</th></tr></thead><tbody>${FB_SWABS.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<td><b>${esc(c)}</b></td>`).join("")}</tr>`).join("")}</tbody></table><p class="fl-note">From the unit's sheet dated February 2025. The NP swabs look alike; the label on the package is what tells you which test.</p>`)+
+ fbCard(`${I("drop",18)} IDDSI diet levels (dysphagia)`,`<table class="fl-tbl"><thead><tr><th>Level</th><th>Name</th><th>For</th></tr></thead><tbody>${FB_IDDSI.map(([n,t,f])=>`<tr><td><b>${n}</b></td><td>${esc(t)}</td><td>${esc(f)}</td></tr>`).join("")}</tbody></table><p class="fl-note">Drinks run 0–4, foods 3–7; levels 3 and 4 overlap. Match the tray and the thickener to the order every time, and nothing by mouth until a swallow screen after a suspected stroke.</p>`)+
+ fbRefs(["iddsi"])}
+
+const FB_PAGES={esc:fbEscalate,push:fbPush,chat:fbChat,gear:fbGear,ref:fbRef};
+const FB_TOOLS=[["When to call","Rapid, Code SAT, Code Blue, phone vs chat, 10-case drill","pulse","floor/esc"],["Messaging the provider","Hillcrest chat rules, the 4-part message, practice grader","clipboard","floor/chat"],["IV push safety","ISMP rules, label push rates for 16 floor meds","drop","floor/push"],["Your unit's equipment","ZOLL R/E Series, PageWriter TC70, VS30, MX40, BioButton","device","floor/gear"],["Unit reference","Swabs and isolation, IDDSI diet levels","flask","floor/ref"]];
+const fbToolsHTML=()=>`<div class="fl-tools">${FB_TOOLS.map(t=>tool(...t)).join("")}</div>`;
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fb]");if(!b||b.disabled)return;const k=b.dataset.fb,rer=()=>{const y=scrollY;render();scrollTo(0,y)};
+ if(k==="call"){const C=FBX.call,c=FB_CASES[C.i%FB_CASES.length];C.ans=b.dataset.v;C.n++;if(C.ans===c.a)C.right++;rer();return}
+ if(k==="callNext"){FBX.call.i++;FBX.call.ans=null;rer();return}
+ if(k==="grade"){FBX.msg=document.getElementById("fb-msg")?.value||"";rer();document.getElementById("fb-grade")?.scrollIntoView({block:"nearest"});return}
+ if(k==="clear"){FBX.msg="";rer();return}});

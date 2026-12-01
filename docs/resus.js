@@ -24,7 +24,10 @@ function rMerge(a,b){if(!a)return b||emptyResus();if(!b)return a;const m=emptyRe
  m.quiz=b.quiz||a.quiz||null;return m}
 
 /* ---------- items and mastery ---------- */
-const rChapter=id=>RCH.find(c=>c.id===id),rUnits=ch=>RU.filter(u=>u.ch===ch);
+const rChapter=id=>RCH.find(c=>c.id===id)||RCH_PEDS.find(c=>c.id===id),rUnits=ch=>(ch==="peds"?RU_PEDS:RU).filter(u=>u.ch===ch);
+/* Simulators used only by pediatric units leave the arcade and the Code Blue pool. */
+{const adult=new Set(RU.flatMap(u=>u.sims||[])),peds=[...new Set(RU_PEDS.flatMap(u=>u.sims||[]))].filter(id=>!adult.has(id));
+ for(const L of [RSIM_ORDER,RSIM_CODE])L.splice(0,L.length,...L.filter(id=>!peds.includes(id)));var RSIM_PEDS=peds}
 const rIds=u=>[...u.facts.map((_,i)=>u.id+".f"+i),...u.cases.map((_,i)=>u.id+".c"+i)];
 function rItem(id){const [uid,k]=String(id).split("."),u=RUNIT(uid);if(!u||!k)return null;const row=(k[0]==="f"?u.facts:u.cases)[Number(k.slice(1))];if(!row)return null;
  return k[0]==="f"?{id,u,kind:"f",q:row[0],opts:row.slice(1,4),why:"",ev:row[4]}:{id,u,kind:"c",q:row[0],opts:row.slice(1,4),why:row[4],ev:""}}
@@ -50,7 +53,7 @@ function rNext(){const R=rs(),L=rLatest();
 /* ---------- hub ---------- */
 const rSimCard=id=>{const s=RSIM[id],d=rs().sims[id];return `<button class="tool-card rs-simcard" data-go="resus/sim/${id}"><span class="tileicon">${I(s.icon,19)}</span><span><b>${esc(s.title)}</b><small>${esc(s.sub)}</small><em class="${d?(d[1]>=80?"ok":"try"):""}">${d?`Best ${d[1]}% · ${d[0]} run${d[0]===1?"":"s"}`:"Not run yet"}</em></span></button>`};
 function rHub(){const R=rs(),{lv,pts}=rCourse(),nx=rNext(),due=rDue("all").length,missed=rMissed().length,counts=RS_LEVELS.map((_,i)=>lv.filter(l=>l.lvl===i).length),active=R.quiz&&R.quiz.i<R.quiz.items.length;
- return head("LIFE SUPPORT","Resuscitation","Newborn to adult CPR, AED, choking, PALS and ACLS, built from the 2025 American Heart Association algorithms.")+
+ return head("LIFE SUPPORT","Resuscitation","Adult CPR, AED, choking, ACLS and special circumstances, built from the 2025 American Heart Association algorithms.")+
  `<div class="rs-top"><section class="panel rs-mastery"><span class="kicker">COURSE MASTERY</span><div class="rs-score"><b>${pts}%</b><span>${counts[4]} mastered · ${counts[3]} proficient · ${counts[2]} familiar · ${counts[1]+counts[0]} to go</span></div><div class="rs-bar" aria-hidden="true">${lv.map(l=>`<i class="rs-l${l.lvl}"></i>`).join("")}</div><div class="rs-next"><span class="kicker">UP NEXT</span><b>${esc(nx.t)}</b><small>${esc(nx.s)}</small><div class="actionbar"><button class="btn" ${nx.go?`data-go="${nx.go}"`:`data-r="${nx.r}"`}>Continue ${I("arrow",15)}</button>${active?`<button class="soft" data-go="resus/quiz">Resume quiz (${R.quiz.i+1}/${R.quiz.items.length})</button>`:""}</div></div></section>
  <section class="rs-code"><span class="kicker">RANDOM SCENARIO</span><h2>Code Blue</h2><p>One press pages you to an emergency. You run it from the first box.</p><button class="rs-codebtn" data-r="code" aria-label="Code Blue: start a random emergency scenario"><span>CODE<br>BLUE</span></button></section></div>`+
  RCH.map((c,i)=>{const us=rUnits(c.id),cl=us.map(u=>lv[RU.indexOf(u)]),cp=Math.round(cl.reduce((s,l)=>s+RS_POINTS[l.lvl],0)/us.length);
@@ -59,7 +62,10 @@ function rHub(){const R=rs(),{lv,pts}=rCourse(),nx=rNext(),due=rDue("all").lengt
  <button class="tool-card" data-go="resus/cards/due"><span class="tileicon">${I("repeat",19)}</span><span><b>Flashcards</b><small>${due?due+" card"+(due===1?"":"s")+" ready":"Nothing due right now"}</small></span></button>
  <button class="tool-card" data-r="quiz:review:"><span class="tileicon">${I("target",19)}</span><span><b>Review missed questions</b><small>${missed?missed+" to recover":"No open misses"}</small></span></button>
  <button class="tool-card" data-r="quiz:course:"><span class="tileicon">${I("cap",19)}</span><span><b>Course challenge</b><small>Two questions from each of the ${RU.length} units</small></span></button></div>`+
- section("Simulator arcade",`${RSIM_ORDER.length} hands-on drills. Each scored step is tied to wording in an AHA algorithm.`)+`<div class="tools rs-arcade">${RSIM_ORDER.map(rSimCard).join("")}</div>`+rScope()}
+ section("Simulator arcade",`${RSIM_ORDER.length} hands-on drills. Each scored step is tied to wording in an AHA algorithm.`)+`<div class="tools rs-arcade">${RSIM_ORDER.map(rSimCard).join("")}</div>`+`<button class="textbtn rs-pedslink" data-go="resus/peds">Pediatric and neonatal units (set aside) ${I("chev",13)}</button>`+rScope()}
+function rPedsPage(){const c=RCH_PEDS[0];return head("SET ASIDE","Pediatric and neonatal","Kept here in case you ever need it. None of this counts toward your mastery, shows up in reviews or quizzes, or comes up in Code Blue.")+
+ `<section class="rs-chapter" style="--c:${c.color};--tint:${c.tint}"><div class="list">${RU_PEDS.map(u=>{const l=rLevel(u.id);return `<button class="listitem" data-go="resus/u/${u.id}"><span class="rs-tag">${esc(u.tag)}</span><span class="itemtext"><b>${esc(u.title)}</b><small>${esc(u.sub)}</small></span>${rPill(l)}${I("chev",13)}</button>`}).join("")}</div></section>`+
+ section("Pediatric simulators","")+`<div class="tools rs-arcade">${RSIM_PEDS.filter(id=>RSIM[id]).map(rSimCard).join("")}</div><button class="soft" data-go="resus">${I("arrow",14)} Back to adult resuscitation</button>`}
 const rScope=()=>`<div class="panel rs-scope"><span class="kicker">SCOPE AND SOURCE</span><p>This section is a personal study companion built from the 2025 American Heart Association algorithm figures. It is not an AHA course, does not issue a course completion card, and has had an automated wording check against the figures, not an independent clinical review. For patient care follow current AHA materials, your instructor, and your employer's protocols.</p><p>Pictures here are original teaching diagrams. Open the official figures at the source:</p><div class="refs">${refLink("American Heart Association: CPR and ECC algorithms",RESUS_SRC)}</div></div>`;
 function rProgressPanel(){const {lv,pts}=rCourse(),R=rs();return section("Resuscitation","CPR, PALS and ACLS mastery is tracked separately from the critical-care pathways.","Open section","resus")+`<div class="stats"><div class="stat"><b>${pts}%</b><span>Course mastery</span></div><div class="stat"><b>${lv.filter(l=>l.lvl>=3).length}/${RU.length}</b><span>Units proficient or mastered</span></div><div class="stat"><b>${Object.keys(R.sims).filter(k=>RSIM[k]).length}/${RSIM_ORDER.length}</b><span>Simulators run</span></div></div><div class="list">${RU.map((u,i)=>`<button class="listitem" data-go="resus/u/${u.id}"><span class="rs-tag">${esc(u.tag)}</span><span class="itemtext"><b>${esc(u.title)}</b><small>${lv[i].right}/${lv[i].total} questions correct on the latest try · ${lv[i].sims}/${lv[i].simTotal} simulators</small></span>${rPill(lv[i])}</button>`).join("")}</div>`}
 
@@ -67,7 +73,7 @@ function rProgressPanel(){const {lv,pts}=rCourse(),R=rs();return section("Resusc
 const RS_ART={nrp:["newborn",{hr:80,vent:true}],pbls:["cpr",{size:"child",pump:true}],pfbao:["choke",{who:"infant",mode:"back"}],pca:["ecg","vf"],pbrady:["ecg","brady"],ptachy:["ecg","svt"],lay:"down",abls:["cpr",{pump:true}],afbao:["choke",{who:"adult",mode:"abdo"}],aca:["ecg","vf"],abrady:["ecg","avb"],atachy:["ecg","vt"],cardiovert:["ecg","af"],pcac:["ecg","sinus"],preg:["preg",{lud:true}],lvad:"lvad",tor:["ecg","asystole"]};
 const RS_TABS=[["learn","Learn"],["algo","Algorithm"],["practice","Practice"],["cards","Flashcards"],["quiz","Quiz"]];
 let rAlgoPick={},rWalk=null;
-function rUnitPage(u,tab){if(!RS_TABS.some(t=>t[0]===tab))tab="learn";const R=rs(),ch=rChapter(u.ch),l=rLevel(u.id),ix=RU.indexOf(u),prev=RU[ix-1],nextU=RU[ix+1];
+function rUnitPage(u,tab){if(!RS_TABS.some(t=>t[0]===tab))tab="learn";const R=rs(),ch=rChapter(u.ch),l=rLevel(u.id),UL=u.ch==="peds"?RU_PEDS:RU,ix=UL.indexOf(u),prev=UL[ix-1],nextU=UL[ix+1];
  if(tab==="learn"&&!R.seen.includes(u.id)){R.seen.push(u.id);save()}
  const body=tab==="learn"?rLearn(u):tab==="algo"?rAlgoTab(u):tab==="practice"?rPracticeTab(u):tab==="cards"?rCardsTab(u):rQuizTab(u,l);
  return back("resus","Resuscitation")+head(`${ch.title} · ${u.tag}`,u.title,u.sub)+`<div class="tabs" aria-label="Unit sections">${RS_TABS.map(([v,n])=>`<button class="tab ${tab===v?"on":""}" data-go="resus/u/${u.id}${v==="learn"?"":"/"+v}" aria-pressed="${tab===v}">${n}</button>`).join("")}</div>
@@ -171,6 +177,7 @@ function rQuizEnd(q,home,homeName){const s=q.items.filter(x=>x.a===0).length,n=q
 /* ---------- routing and events ---------- */
 function resusPage(){const [a,b,c]=path.split("/").slice(1);rs();
  if(a==="u"&&RUNIT(b))return rUnitPage(RUNIT(b),c||"learn");
+ if(a==="peds")return rPedsPage();
  if(a==="sim"&&RSIM[b])return rSimPage(b);
  if(a==="order"&&RALGO(b))return rOrderPage(b);
  if(a==="cards")return rCardsPage(b||"due");

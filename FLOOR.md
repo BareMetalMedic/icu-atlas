@@ -1,6 +1,12 @@
-# Floor (bedside layer) · 1.0
+# Floor (bedside layer) · 1.1
 
 The Floor section prepares a float-pool nurse for cardiac/tele, ortho and general med-surg floors, in the order a student would train for the Adult CCRN. It is a self-contained add-on, like Resuscitation.
+
+## 1.1 (2026-12-01): med-surg first
+- `floor-bedside.js`: shift essentials, routes `floor/esc` (rapid / Code SAT / Code Blue / phone vs chat + 10-case drill), `floor/chat` (Hillcrest Secure Chat rules, 4-part message, practice grader), `floor/push` (ISMP adult IV push rules + label push rates), `floor/gear` (ZOLL R/E Series, PageWriter TC70, EarlyVue VS30, MX40, BioButton), `floor/ref` (respiratory swabs/isolation, IDDSI). Buttons use `data-fb`; state is session-only (`FBX`).
+- Hub leads with Shift essentials; the CCRN module map moves below as "Go deeper".
+- Resuscitation: pediatric and neonatal units (`ch:"peds"`) are split out of `RU`/`RCH` into `RU_PEDS`/`RCH_PEDS` (resus-content2.js); `RUNIT` searches `RU_ALL`. Peds-only simulators leave `RSIM_ORDER` and `RSIM_CODE`. Set-aside page: `resus/peds`.
+- Hillcrest specifics come from unit photos in the Project (Secure Chat sheet, wound team sheet, swab sheet, IDDSI poster, TC70 stickers, ZOLL R Series). No staff names or phone numbers in the repo.
 
 ## Files (docs/)
 - `floor-ecg.js`: procedural ECG engine (beat schedules → lead II voltage at 250 Hz), 19-rhythm library with criteria, cell-to-strip explanation and floor actions, 6-second strips on 25 mm/s paper (two 3-second rows), draggable calipers, and a Philips-style live bedside monitor (ECG, pleth, resp, HR/SpO2/NBP/RR/temp, red/yellow/cyan alarm bar).

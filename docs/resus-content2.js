@@ -416,4 +416,7 @@ cases:[
 ["ALS crew: unwitnessed arrest, no bystander CPR, no ROSC, and no shock delivered.","All four criteria are present: consider termination of resuscitation","Continue; the rule needs five criteria","Transport immediately","ALS rule: all four criteria present, consider termination."],
 ["BLS crew: unwitnessed arrest, no ROSC, but the AED delivered one shock.","Continue resuscitation and consider transport","Consider termination","Remove the AED","An AED shock was delivered, so not all criteria are present."]],
 sims:["tor"],links:[]});
-const RUNIT=id=>RU.find(u=>u.id===id),RALGO=id=>{for(const u of RU)for(const a of u.algos)if(a.id===id)return {...a,unit:u};return null};
+/* Pediatric and neonatal units are kept but set aside: out of mastery, reviews, quizzes and Code Blue. Open them at resus/peds. */
+const RU_ALL=RU.slice(),RU_PEDS=RU.filter(u=>u.ch==="peds"),RCH_PEDS=RCH.filter(c=>c.id==="peds");
+RU.splice(0,RU.length,...RU.filter(u=>u.ch!=="peds"));RCH.splice(0,RCH.length,...RCH.filter(c=>c.id!=="peds"));
+const RUNIT=id=>RU_ALL.find(u=>u.id===id),RALGO=id=>{for(const u of RU_ALL)for(const a of u.algos)if(a.id===id)return {...a,unit:u};return null};
