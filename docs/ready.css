@@ -1,0 +1,10 @@
+/* Floor ready checklist */
+.rd-g summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.rd-g summary::-webkit-details-marker{display:none}
+.rd-i{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(0,0,0,.08)}
+.rd-i:first-of-type{margin-top:8px}
+.rd-box{flex:none;width:32px;height:32px;border-radius:9px;border:2px solid #9aa6b5;background:transparent;display:grid;place-items:center;color:#fff;cursor:pointer}
+.rd-i.on .rd-box{background:#437565;border-color:#437565}
+.rd-i.on .rd-t>b{text-decoration:line-through;opacity:.7}
+.rd-t{flex:1;min-width:0}.rd-t p{margin:4px 0 6px}
+.rd-sync .btn{margin-top:6px}
