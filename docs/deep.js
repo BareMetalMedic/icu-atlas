@@ -65,7 +65,7 @@ function deepPage(id,sub){
  return sub==="quiz"?dpQuizPage(m,"basic"):sub==="quiz2"?dpQuizPage(m,"deep"):dpModPage(m);
 }
 PATH_PAGES.deep=deepPage;
-NAV.unshift(["deep","book","Tonight: TPN + Troponin"]);
+NAV.push(["deep","book","Tonight: TPN + Troponin"]);
 {const t=PATH_PAGES.today;PATH_PAGES.today=(...a)=>dpCard()+t(...a)}
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-dpchk],[data-dpans],[data-dpnext],[data-dpagain],[data-jump]");if(!b)return;
