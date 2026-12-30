@@ -34,3 +34,14 @@
 .ln-t{font-weight:600;line-height:1.5;margin:8px 0}.ln-n{background:var(--paper);border-radius:10px;padding:10px 12px;line-height:1.5}.ln-n small{display:block;color:var(--muted);margin-top:6px}
 .ln-ext{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.ln-ext .btn{text-decoration:none}.ln-err{color:#a3321f}
 .ln-today{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;padding:12px 14px;margin:0 0 16px;border:1px dashed var(--line);border-radius:12px;background:var(--white);color:var(--ink);cursor:pointer}
+/* 2.7 On the fly: reference shelf */
+.fly-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.fly-tile{flex-direction:row;align-items:flex-start;gap:12px}.fly-tile[hidden]{display:none}
+.fly-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--paper);color:var(--teal)}
+.fly-tx{display:flex;flex-direction:column;gap:4px;min-width:0}.fly-tx b{font-size:1.05rem}.fly-tx em{font-style:normal;color:var(--ink);opacity:.8;line-height:1.45}.fly-tx span{font-size:.82rem;color:var(--muted)}
+.fly-tags{margin:0 0 6px}.fly-q{margin-top:4px}
+.fly-back{margin:0 0 10px}
+.fly-tip{border-top:1px solid var(--line);padding:10px 0}.fly-tip:first-of-type{border-top:0;padding-top:2px}.fly-tip[hidden],.fly-grp[hidden]{display:none}
+.fly-th{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.fly-tip p{margin:4px 0;line-height:1.55}.fly-tip small{color:var(--muted)}.fly-tip small a{color:var(--teal)}
+.fly-k{flex:none;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.fly-k.trick{background:#e3f6ee;color:#13704b}.fly-k.ask{background:#fff6dc;color:#8a6400}
+.fly-next{margin:8px 0 18px}
